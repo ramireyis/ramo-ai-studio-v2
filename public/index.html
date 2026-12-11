@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAMO AI STUDIO V2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#090a0f;
+  --panel:#101118;
+  --panel-2:#151722;
+  --panel-3:#1b1e2b;
+  --line:rgba(255,255,255,.085);
+  --text:#f4f5fb;
+  --muted:#9297a8;
+  --accent:#8b78ff;
+  --accent-2:#6e5be8;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 72% -18%,rgba(117,91,255,.13),transparent 38%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  min-height:100vh;
+}
+button,textarea{font:inherit}
+button{cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease,opacity .18s ease}
+header{
+  height:66px;
+  background:rgba(12,13,19,.88);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  padding:0 28px;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.logo{font-size:17px;font-weight:850;letter-spacing:.095em;color:#f7f7fc}
+.logo span{
+  color:#a99cff;
+  background:linear-gradient(100deg,#b9adff,#7965f2);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.header-info{
+  font-size:10px;
+  color:#a2a5b5;
+  letter-spacing:.16em;
+  font-weight:700;
+  text-transform:uppercase;
+}
+.layout{
+  display:grid;
+  grid-template-columns:320px minmax(0,1fr);
+  min-height:calc(100vh - 66px);
+}
+.sidebar{
+  background:rgba(15,16,23,.92);
+  border-right:1px solid var(--line);
+  padding:27px 21px;
+  position:sticky;
+  top:66px;
+  height:calc(100vh - 66px);
+  overflow-y:auto;
+}
+h1{font-size:22px;margin:0 0 7px;letter-spacing:-.7px;font-weight:750}
+.subtitle{font-size:12px;color:var(--muted);margin:0 0 27px;line-height:1.6}
+.label{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.35px;
+  margin-bottom:10px;
+  display:block;
+  color:#b8bbca;
+}
+textarea{
+  display:block;
+  width:100%;
+  height:128px;
+  min-height:100px;
+  max-height:240px;
+  resize:vertical;
+  border:1px solid #292c3b;
+  border-radius:12px;
+  padding:13px 14px;
+  font-size:12px;
+  line-height:1.65;
+  outline:none;
+  color:#f1f1f8;
+  background:#0b0c12;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+textarea::placeholder{color:#666b7d}
+textarea:focus{
+  border-color:#8170ef;
+  background:#0e0f18;
+  box-shadow:0 0 0 3px rgba(129,112,239,.13);
+}
+.hint{font-size:10px;color:#777d90;margin-top:9px;line-height:1.65}
+.format{
+  margin-top:19px;
+  padding:13px 14px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:11px;
+  background:rgba(255,255,255,.025);
+}
+.format strong{font-weight:700;color:#e8e9f2}
+.format span{color:#9b9fb0;font-variant-numeric:tabular-nums}
+.primary{
+  width:100%;
+  border:1px solid rgba(183,171,255,.25);
+  border-radius:11px;
+  background:linear-gradient(135deg,#8874f7,#6652dc);
+  color:white;
+  padding:13px;
+  font-weight:750;
+  font-size:12px;
+  margin-top:14px;
+  box-shadow:0 7px 22px rgba(105,83,220,.2);
+}
+.primary:hover{background:linear-gradient(135deg,#9988ff,#7562ed);transform:translateY(-1px)}
+.primary:active{transform:translateY(0)}
+.primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.small-buttons{display:flex;gap:7px;margin-top:9px}
+.secondary{
+  border:1px solid #303342;
+  background:#171923;
+  color:#c5c8d5;
+  padding:8px 10px;
+  border-radius:9px;
+  font-size:10px;
+  font-weight:650;
+}
+.secondary:hover{background:#222536;border-color:#4a4e65;color:#fff}
+.secondary:active{transform:scale(.98)}
+.secondary:disabled{opacity:.35;cursor:default}
+.status{font-size:11px;color:#a5a9b8;margin-top:17px;line-height:1.7;min-height:34px}
+.progress{height:4px;background:#252735;border-radius:8px;margin-top:9px;overflow:hidden}
+.progress div{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#7460e9,#b2a5ff);
+  border-radius:8px;
+  box-shadow:0 0 12px rgba(139,120,255,.45);
+  transition:width .25s ease;
+}
+.queue{
+  margin-top:15px;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:#12141d;
+  font-size:10px;
+  color:#9da2b4;
+  line-height:1.9;
+}
+.queue strong{color:#ececf5;font-size:11px}
+.main{padding:30px 32px;min-width:0}
+.main-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:22px;
+}
+.main-head h2{font-size:18px;margin:0 0 5px;letter-spacing:-.35px;font-weight:750}
+.count{font-size:11px;color:#8d92a4}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:17px;
+}
+.empty{
+  grid-column:1/-1;
+  min-height:310px;
+  border:1px dashed #343747;
+  border-radius:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  color:#858a9d;
+  gap:9px;
+  background:rgba(255,255,255,.012);
+}
+.empty strong{font-size:13px;color:#d5d7e2;font-weight:650}
+.empty span{font-size:11px;color:#858a9d}
+.card{
+  background:#12141d;
+  border:1px solid #292c39;
+  border-radius:13px;
+  overflow:hidden;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.card:hover{
+  transform:translateY(-3px);
+  border-color:#494360;
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+.card img{
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  display:block;
+  background:#1b1d28;
+}
+.card-body{padding:12px 12px 13px}
+.card-prompt{
+  font-size:11px;
+  color:#c0c3d0;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  min-height:35px;
+}
+.card-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px}
+.card-footer span{font-size:9px;color:#858a9d;letter-spacing:.04em}
+.card-buttons{display:flex;gap:6px}
+.card-buttons .secondary{padding:6px 9px}
+@media(max-width:800px){
+  header{padding:0 18px}
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:relative;top:0;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .main{padding:22px}
+}
+@media(max-width:500px){
+  header{height:58px}
+  .layout{min-height:calc(100vh - 58px)}
+  .sidebar{padding:22px 17px}
+  .main{padding:18px 15px}
+  .gallery{grid-template-columns:1fr}
+  .header-info{display:none}
+  .main-head{align-items:flex-start;flex-direction:column}
+  .actions{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">RAMO <span>AI STUDIO V2</span></div>
+  <div class="header-info">AI IMAGE GENERATOR · 16:9</div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <h1>Görsel oluştur</h1>
+  <p class="subtitle">Fikrini yaz, görselini oluştur.</p>
+
+  <label class="label" for="prompt">PROMPT</label>
+  <textarea id="prompt" placeholder="Görselini tarif et...
+
+Her satıra bir prompt yazabilirsin."></textarea>
+
+  <div class="hint">Tek prompt veya alt alta 10 prompt ekleyebilirsin. En fazla 50 prompt.</div>
+
+  <div class="format">
+    <strong>Boyut</strong>
+    <span>16:9 · 1280 × 720</span>
+  </div>
+
+  <button class="secondary" id="access">Erişim kodu</button>
+  <button class="primary" id="add">Üretime ekle</button>
+
+  <div class="small-buttons">
+    <button class="secondary" id="clearInput">Temizle</button>
+    <button class="secondary" id="stop" disabled>Durdur</button>
+    <button class="secondary" id="retryFailed" disabled>Hatalıları yeniden dene</button>
+  </div>
+
+  <div class="status" id="status">Hazır. Promptunu yazabilirsin.</div>
+
+  <div class="progress"><div id="bar"></div></div>
+
+  <div class="queue" id="queue">
+    <strong>Üretim kuyruğu</strong><br>
+    Bekleyen: 0<br>
+    Tamamlanan: 0
+  </div>
+</aside>
+
+<main class="main">
+  <div class="main-head">
+    <div>
+      <h2>Görsellerim</h2>
+      <div class="count" id="count">0 görsel</div>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="downloadAll">Tümünü ZIP indir</button>
+      <button class="secondary" id="clearGallery">Galeriyi temizle</button>
+    </div>
+  </div>
+
+  <div class="gallery" id="gallery">
+    <div class="empty" id="empty">
+      <strong>Henüz görsel yok</strong>
+      <span>Ürettiğin görseller burada görünecek.</span>
+    </div>
+  </div>
+</main>
+
+</div>
+
+<script>
+(function(){
+
+const $ = id => document.getElementById(id);
+const gallery = $("gallery");
+const promptInput = $("prompt");
+
+let items = [];
+let queue = [];
+let db = null;
+let running = false;
+let stopRequested = false;
+let completed = 0;
+let total = 0;
+let failedPrompts = [];
+let averageSeconds = 15;
+let lastFailure = "";
+
+function status(text){
+  $("status").textContent = text;
+}
+
+function updateQueue(){
+  $("queue").innerHTML =
+    "<strong>Üretim kuyruğu</strong><br>" +
+    (running ? "Durum: Üretim devam ediyor" : "Durum: Beklemede") +
+    "<br>Bekleyen: " + queue.length +
+    "<br>Tamamlanan: " + completed +
+    "<br>Başarısız: " + failedPrompts.length;
+
+  $("stop").disabled = !running;
+  $("retryFailed").disabled = running || failedPrompts.length === 0;
+}
+
+function updateCount(){
+  $("count").textContent = items.length + " görsel";
+
+  const empty = $("empty");
+
+  if(items.length && empty) empty.remove();
+
+  if(!items.length && !empty){
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.id = "empty";
+    e.innerHTML = "<strong>Henüz görsel yok</strong><span>Ürettiğin görseller burada görünecek.</span>";
+    gallery.appendChild(e);
+  }
+}
+
+// KALICI GALERİ
+function openDB(){
+  return new Promise(resolve => {
+    if(!indexedDB) return resolve(null);
+
+    const req = indexedDB.open("ramo-ai-studio",1);
+
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore("images",{keyPath:"id"});
+    };
+
+    req.onsuccess = () => {
+      db = req.result;
+      resolve(db);
+    };
+
+    req.onerror = () => resolve(null);
+  });
+}
+
+function save(item){
+  if(!db) return;
+  try{
+    db.transaction("images","readwrite")
+      .objectStore("images").put(item);
+  }catch(e){
+    console.error(e);
+  }
+}
+
+function imageFileName(item){
+  const name = (item.prompt || "gorsel").normalize("NFC").trim().split(/\s+/).slice(0,8).join("_").replace(/[^\p{L}\p{N}_-]/gu, "").slice(0,60) || "gorsel";
+  const ext = item.dataUrl.startsWith("data:image/jpeg") ? "jpg" : item.dataUrl.startsWith("data:image/webp") ? "webp" : "png";
+  return item.id + "_" + name + "." + ext;
+}
+function downloadImage(item){
+  const a = document.createElement("a");
+  a.href = item.dataUrl;
+  a.download = imageFileName(item);
+  a.click();
+}
+
+function addImage(item,persist){
+  items.unshift(item);
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const img = document.createElement("img");
+  img.src = item.dataUrl;
+
+  const body = document.createElement("div");
+  body.className = "card-body";
+
+  const prompt = document.createElement("div");
+  prompt.className = "card-prompt";
+  prompt.textContent = item.prompt;
+
+  const footer = document.createElement("div");
+  footer.className = "card-footer";
+
+  const tag = document.createElement("span");
+  tag.textContent = "16:9 · FLUX.1 SCHNELL";
+
+  const buttons = document.createElement("div");
+  buttons.className = "card-buttons";
+
+  const dl = document.createElement("button");
+  dl.className = "secondary";
+  dl.textContent = "İndir";
+  dl.onclick = () => downloadImage(item);
+
+  const del = document.createElement("button");
+  del.className = "secondary";
+  del.textContent = "Sil";
+  del.onclick = () => {
+    items = items.filter(x => x.id !== item.id);
+    card.remove();
+
+    if(db){
+      db.transaction("images","readwrite")
+        .objectStore("images").delete(item.id);
+    }
+
+    updateCount();
+  };
+
+  buttons.append(dl,del);
+  footer.append(tag,buttons);
+  body.append(prompt,footer);
+  card.append(img,body);
+  gallery.prepend(card);
+
+  if(persist) save(item);
+  updateCount();
+}
+
+// API
+async function generateImage(prompt){
+  let lastError;
+
+  for(let attempt = 1; attempt <= 1; attempt++){
+    try{
+      const response = await fetch("/.netlify/functions/generate",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({prompt, accessCode: sessionStorage.getItem("ramoAccess") || ""})
+      });
+
+      const raw = await response.text();
+      let data;
+
+      try{
+        data = JSON.parse(raw);
+      }catch(e){
+        throw new Error("Sunucu yanıtı okunamadı.");
+      }
+
+      if(!response.ok || data.error){
+        const error = new Error(data.error || "HTTP " + response.status);
+
+        if(
+          response.status === 408 ||
+          response.status === 429 ||
+          response.status >= 500
+        ){
+          throw error;
+        }
+
+        error.permanent = true;
+        throw error;
+      }
+
+      if(!data.image){
+        throw new Error("Görsel verisi bulunamadı.");
+      }
+
+      return data.image.startsWith("data:")
+        ? data.image
+        : "data:image/png;base64," + data.image;
+
+    }catch(error){
+      lastError = error;
+
+      if(error.permanent){
+        break;
+      }
+
+      if(attempt < 1){
+        status(
+          "Geçici hata. " + attempt +
+          "/3 yeniden deneniyor..."
+        );
+
+        await new Promise(resolve =>
+          setTimeout(resolve, attempt * 4000)
+        );
+      }
+    }
+  }
+
+  throw lastError || new Error("Üretim başarısız.");
+}
+
+// PROMPTLARI KUYRUĞA EKLE
+function addPrompts(){
+  const prompts = promptInput.value
+    .split(/\r?\n/)
+    .map(x => x.trim())
+    .filter(Boolean);
+
+  if(!prompts.length){
+    status("Önce prompt yaz.");
+    return;
+  }
+
+  if(queue.length + prompts.length > 100){
+    status("Kuyruk en fazla 100 bekleyen prompt alabilir.");
+    return;
+  }
+
+  prompts.forEach(prompt => queue.push(prompt));
+
+  total += prompts.length;
+  promptInput.value = "";
+
+  status(prompts.length + " prompt sıraya eklendi.");
+
+  updateQueue();
+
+  if(!running){
+    processQueue();
+  }
+}
+
+// SIRALI ÜRETİM
+async function processQueue(){
+  if(running || !queue.length) return;
+
+  running = true;
+  stopRequested = false;
+  updateQueue();
+
+  while(queue.length && !stopRequested){
+    const prompt = queue.shift();
+
+    updateQueue();
+    status("Görsel oluşturuluyor. Tahmini: " + Math.round(averageSeconds) + " sn. Bekleyen: " + queue.length);
+
+    try{
+      const started = Date.now();
+      const dataUrl = await generateImage(prompt);
+      averageSeconds = (Date.now()-started)/1000;
+
+      const item = {
+        id: Date.now().toString(36) + "-" +
+          Math.random().toString(36).slice(2,7),
+        prompt,
+        dataUrl,
+        createdAt: Date.now()
+      };
+
+      addImage(item,true);
+      completed++;
+
+      $("bar").style.width =
+        (completed / Math.max(total,1) * 100) + "%";
+
+      status("Görsel tamamlandı. " + completed + " başarılı.");
+
+    }catch(error){
+      lastFailure = error.message;
+      failedPrompts.push({
+        prompt: prompt,
+        error: error.message || "Bilinmeyen üretim hatası"
+      });
+
+      status(
+        "Bu prompt üretilemedi; sıradaki görsele geçiliyor. " +
+        "Hata: " + (error.message || "Bilinmeyen hata")
+      );
+    }
+
+    updateQueue();
+  }
+
+  running = false;
+  updateQueue();
+
+  if(stopRequested){
+    status("Durduruldu. Bekleyen promptlar kuyrukta korundu.");
+  }else if(queue.length){
+    status("Kuyrukta bekleyen promptlar var.");
+  }else if(failedPrompts.length){
+    status(
+      "Üretim tamamlandı. " + failedPrompts.length +
+      " başarısız prompt var. Son hata: " + lastFailure
+    );
+  }else{
+    status("Tüm üretimler tamamlandı. " + completed + " görsel hazır.");
+  }
+
+  updateQueue();
+}
+
+$("access").onclick = () => { const code = window.prompt("Netlify erişim kodun:"); if(code !== null) sessionStorage.setItem("ramoAccess",code); };
+$("add").onclick = addPrompts;
+
+$("retryFailed").onclick = () => {
+  if(running || !failedPrompts.length) return;
+
+  const retryList = failedPrompts.slice();
+  failedPrompts = [];
+
+  retryList.forEach(item => queue.push(item.prompt));
+  total += retryList.length;
+
+  updateQueue();
+  status(retryList.length + " başarısız prompt yeniden kuyruğa eklendi.");
+
+  processQueue();
+};
+
+$("stop").onclick = () => {
+  stopRequested = true;
+  status("Mevcut görsel tamamlanınca duracak.");
+};
+
+$("clearInput").onclick = () => {
+  promptInput.value = "";
+};
+
+// ZIP
+$("downloadAll").onclick = async () => {
+  if(!items.length){
+    status("İndirilecek görsel yok.");
+    return;
+  }
+
+  if(typeof JSZip === "undefined"){
+    status("ZIP kütüphanesi yüklenemedi. İnternet bağlantısını kontrol et.");
+    return;
+  }
+
+  status("ZIP hazırlanıyor...");
+
+  const zip = new JSZip();
+
+  items.slice().sort((a,b) => a.createdAt-b.createdAt).forEach((item,i) => {
+    zip.file(
+      imageFileName(item),
+      item.dataUrl.split(",")[1],
+      {base64:true}
+    );
+  });
+
+  const blob = await zip.generateAsync({type:"blob"});
+  const objectUrl = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = objectUrl;
+  a.download = "ramo-ai-gorseller.zip";
+  a.click();
+
+  setTimeout(() => URL.revokeObjectURL(objectUrl),1000);
+
+  status(items.length + " görsel ZIP olarak hazırlandı.");
+};
+
+// GALERİ TEMİZLE
+$("clearGallery").onclick = () => {
+  if(!confirm("Tüm galeri silinsin mi?")) return;
+
+  items = [];
+  gallery.innerHTML = "";
+
+  if(db){
+    db.transaction("images","readwrite")
+      .objectStore("images").clear();
+  }
+
+  updateCount();
+};
+
+// KAYITLARI YÜKLE
+openDB().then(() => {
+  if(!db) return;
+
+  const req = db.transaction("images","readonly")
+    .objectStore("images").getAll();
+
+  req.onsuccess = () => {
+    (req.result || [])
+      .sort((a,b) => a.createdAt - b.createdAt)
+      .forEach(item => addImage(item,false));
+
+    updateCount();
+  };
+});
+
+updateQueue();
+
+})();
+</script>
+</body>
+</html>
