@@ -1,0 +1,1 @@
+{"name":"ramo-ai-studio-v2","version":"1.0.0","private":true,"type":"module","dependencies":{"@huggingface/inference":"^4.0.0"}}
