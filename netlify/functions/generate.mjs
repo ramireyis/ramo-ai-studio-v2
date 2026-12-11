@@ -2,10 +2,9 @@ import { InferenceClient } from "@huggingface/inference";
 export default async function(request) {
   const json = (data,status=200) => Response.json(data,{status});
   if(request.method !== "POST") return json({error:"POST gerekli"},405);
-  if(!process.env.HF_TOKEN || !process.env.ACCESS_CODE) return json({error:"Netlify HF_TOKEN ve ACCESS_CODE ayarlanmalı."},503);
+  if(!process.env.HF_TOKEN) return json({error:"Netlify HF_TOKEN ayarlanmalı."},503);
   try {
-    const {prompt,accessCode} = await request.json();
-    if(accessCode !== process.env.ACCESS_CODE) return json({error:"Erişim kodu yanlış veya eksik."},403);
+    const {prompt} = await request.json();
     if(typeof prompt !== "string" || !prompt.trim() || prompt.length > 4000) return json({error:"Geçersiz prompt"},400);
     const client = new InferenceClient(process.env.HF_TOKEN);
     const blob = await client.textToImage({provider:"auto",model:"black-forest-labs/FLUX.1-schnell",inputs:prompt.trim(),parameters:{width:1280,height:720,num_inference_steps:4}});
