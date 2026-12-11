@@ -279,7 +279,6 @@ Her satıra bir prompt yazabilirsin."></textarea>
     <span>16:9 · 1280 × 720</span>
   </div>
 
-  <button class="secondary" id="access">Erişim kodu</button>
   <button class="primary" id="add">Üretime ekle</button>
 
   <div class="small-buttons">
@@ -477,7 +476,7 @@ async function generateImage(prompt){
       const response = await fetch("/.netlify/functions/generate",{
         method:"POST",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({prompt, accessCode: sessionStorage.getItem("ramoAccess") || ""})
+        body:JSON.stringify({prompt})
       });
 
       const raw = await response.text();
@@ -636,7 +635,6 @@ async function processQueue(){
   updateQueue();
 }
 
-$("access").onclick = () => { const code = window.prompt("Netlify erişim kodun:"); if(code !== null) sessionStorage.setItem("ramoAccess",code); };
 $("add").onclick = addPrompts;
 
 $("retryFailed").onclick = () => {
