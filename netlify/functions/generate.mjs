@@ -8,7 +8,7 @@ export default async function(request) {
     if(typeof prompt !== 'string' || !prompt.trim() || prompt.length>4000) return json({error:'Geçersiz prompt'},400);
     const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CF_ACCOUNT_ID)}/ai/run/@cf/black-forest-labs/flux-1-schnell`,{
       method:'POST',headers:{Authorization:`Bearer ${CF_API_TOKEN}`,'Content-Type':'application/json'},
-      body:JSON.stringify({prompt:prompt.trim(),width:1280,height:720,steps:4})
+      body:JSON.stringify({prompt:prompt.trim(),steps:4})
     });
     const type=response.headers.get('content-type')||'';
     if(response.ok && type.startsWith('image/')) return json({image:`data:${type.split(';')[0]};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`});
